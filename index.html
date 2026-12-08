@@ -127,7 +127,7 @@
 <header>
   <h1>Weston's 3D Prints</h1>
   <p class="tag">Every print in the collection, in real 3D. Drag a model to spin it, pinch to zoom, two fingers to move it around.</p>
-  <div class="printer-note"><b>How printing works:</b> each card has the print-ready file for Weston's printer. Tap <b>Print it</b> to grab the file, or just tell Muse or Grok <b>&ldquo;print the ___&rdquo;</b> and it gets sent to the printer for you. One-tap send straight from this page lights up once the printer model is confirmed.</div>
+  <div class="printer-note"><b>Printer:</b> Weston's Bambu Lab P1S (0.4 mm nozzle). Each card has the print-ready file for it. Tap <b>Print it</b> to grab the file, or just tell Muse or Grok <b>&ldquo;print the ___&rdquo;</b> and it gets sent to the printer for you.</div>
 </header>
 <main>
 
@@ -152,7 +152,7 @@
   </div>
 
   <h2>From Grok's printer</h2>
-  <p class="sec-sub">Everything Grok's 3D printer agent has made or sliced. New files found on the Always On PC on Dec 8, 2026, being added to this page.</p>
+  <p class="sec-sub">The 12 files found on the Always On PC on Dec 8, 2026 are now cards above, under Ready to print. More sliced prints are still on the printer's SD card &mdash; see below.</p>
   <div class="plain-list">
     <ul id="grok-finds"></ul>
   </div>
@@ -357,7 +357,7 @@
         var file=btn.getAttribute('data-file');
         title.textContent=name;
         if(file){
-          text.textContent='The print-ready file for your exact printer lands here once Grok confirms the printer. For now, here is the model file.';
+          text.textContent='This file is sliced for Weston's Bambu Lab P1S. Download it and send it to the printer, or just say \u201Cprint the '+name.toLowerCase()+'\u201D.';
           fileBtn.style.display='block';
           fileBtn.href=file;
           fileBtn.textContent='Download the file';
