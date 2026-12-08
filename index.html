@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<title>Weston's 3D Prints</title>
+<style>
+  :root{
+    --bg:#0e1116; --card:#171c24; --card2:#1e2530; --text:#eef1f5; --muted:#9aa6b2;
+    --line:#2a323e; --accent:#ff8c1a; --green:#3fb97f; --blue:#5aa2ff; --amber:#e8b93e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-text-size-adjust:100%}
+  header{padding:28px 18px 10px;max-width:1060px;margin:0 auto}
+  h1{margin:0;font-size:30px;letter-spacing:-.5px}
+  .tag{color:var(--muted);margin:8px 0 0;font-size:16px;line-height:1.45}
+  .printer-note{margin:16px 0 0;background:var(--card);border:1px solid var(--line);
+    border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;color:var(--muted)}
+  .printer-note b{color:var(--text)}
+  main{max-width:1060px;margin:0 auto;padding:10px 18px 60px}
+  h2{font-size:20px;margin:28px 0 4px}
+  .sec-sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+  .grid{display:grid;grid-template-columns:1fr;gap:16px}
+  @media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+  @media(min-width:960px){.grid{grid-template-columns:1fr 1fr 1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;
+    display:flex;flex-direction:column}
+  .thumb{background:#fff;display:flex;align-items:center;justify-content:center;min-height:220px}
+  .thumb img{width:100%;height:230px;object-fit:contain;display:block;background:#fff}
+  .thumb.placeholder{background:var(--card2);color:var(--muted);font-size:14px;text-align:center;
+    padding:30px 18px;min-height:230px;line-height:1.5}
+  .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .name{font-size:18px;font-weight:700;margin:0}
+  .desc{color:var(--muted);font-size:14px;line-height:1.5;margin:0}
+  .meta{font-size:13px;color:var(--muted);margin:0}
+  .meta b{color:var(--text);font-weight:600}
+  .pill{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;
+    width:fit-content}
+  .pill.green{background:rgba(63,185,127,.16);color:var(--green)}
+  .pill.amber{background:rgba(232,185,62,.14);color:var(--amber)}
+  .pill.blue{background:rgba(90,162,255,.16);color:var(--blue)}
+  .actions{display:flex;gap:8px;margin-top:auto;padding-top:8px;flex-wrap:wrap}
+  .btn{flex:1;min-width:120px;text-align:center;text-decoration:none;font-weight:700;font-size:15px;
+    padding:12px 10px;border-radius:12px;border:1px solid var(--line);color:var(--text);
+    background:var(--card2);cursor:pointer}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#1a1206}
+  .btn.disabled{opacity:.45;cursor:default}
+  .src{font-size:12px;color:var(--muted)}
+  .src a{color:var(--blue);text-decoration:none}
+  .plain-list{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:6px 16px}
+  .plain-list li{padding:11px 0;border-bottom:1px solid var(--line);list-style:none;
+    font-size:15px;line-height:1.45}
+  .plain-list li:last-child{border-bottom:0}
+  .plain-list ul{margin:0;padding:0}
+  .plain-list .why{color:var(--muted);font-size:13px}
+  footer{max-width:1060px;margin:0 auto;padding:0 18px 40px;color:var(--muted);font-size:13px;
+    line-height:1.6}
+  footer a{color:var(--blue);text-decoration:none}
+  /* print sheet */
+  .sheet-back{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:50;
+    align-items:flex-end;justify-content:center}
+  .sheet-back.open{display:flex}
+  .sheet{background:var(--card);border:1px solid var(--line);border-radius:20px 20px 0 0;
+    width:100%;max-width:560px;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}
+  .sheet h3{margin:0 0 4px;font-size:20px}
+  .sheet p{color:var(--muted);font-size:15px;line-height:1.55;margin:8px 0}
+  .sheet .btn{display:block;width:100%;margin-top:10px}
+  .sheet .close{background:none;border:0;color:var(--muted);font-size:15px;padding:12px 0 0;
+    width:100%;cursor:pointer}
+  .sheet code{background:var(--card2);border:1px solid var(--line);border-radius:8px;
+    padding:3px 8px;font-size:14px;color:var(--text)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Weston's 3D Prints</h1>
+  <p class="tag">Every print in the collection, visualized. Tap one and get it printing from your phone, no computer needed.</p>
+  <div class="printer-note"><b>How printing works:</b> each card has the print-ready file for Weston's printer. Tap <b>Print it</b> to grab the file, or just tell Muse or Grok <b>&ldquo;print the ___&rdquo;</b> and it gets sent to the printer for you. One-tap send straight from this page lights up once the printer model is confirmed.</div>
+</header>
+<main>
+
+  <h2>Ready to print</h2>
+  <p class="sec-sub">Sliced and queued, just waiting on the printer.</p>
+  <div class="grid">
+    <article class="card">
+      <div class="thumb placeholder">Render coming<br>STL downloading from Thingiverse</div>
+      <div class="body">
+        <span class="pill green">READY &middot; 3 COPIES QUEUED</span>
+        <h3 class="name">AV-30 Knob Extension &times;3</h3>
+        <p class="desc">Slips over the AV-30 knob with a friction fit, for panels with an overlay where the stock knob is too short. Black filament, highest quality, tip protected. Made for the Comanche panel.</p>
+        <p class="meta"><b>Source:</b> Thingiverse thing 7157697, by pburger &middot; linked from uAvionix support</p>
+        <p class="meta"><b>Print:</b> PETG-CF per the maker &middot; black if available</p>
+        <div class="actions">
+          <button class="btn primary" data-print="AV-30 knob extensions">Print it</button>
+          <a class="btn" href="https://www.thingiverse.com/thing:7157697" target="_blank" rel="noopener">Thingiverse</a>
+        </div>
+        <p class="src">Sliced and ready with Grok's 3D printer agent, Dec 8, 2026. Print-ready file lands here once the printer frees up.</p>
+      </div>
+    </article>
+  </div>
+
+  <h2>Comanche cabin</h2>
+  <p class="sec-sub">Cup holder and tray, revision 3. Renders are from the actual STL files.</p>
+  <div class="grid">
+    <article class="card">
+      <div class="thumb"><img src="img/cupholder.png" alt="Render of the Comanche cup holder revision 3"></div>
+      <div class="body">
+        <span class="pill blue">FILE ON HAND &middot; UNPRINTED</span>
+        <h3 class="name">Comanche Cup Holder r3</h3>
+        <p class="desc">Tall cylindrical cup insert with a smaller neck at the top. From the shared &ldquo;3d Print&rdquo; Drive folder.</p>
+        <p class="meta"><b>Size:</b> 71 &times; 71 &times; 117 mm</p>
+        <div class="actions">
+          <button class="btn primary" data-print="Comanche cup holder r3">Print it</button>
+          <a class="btn" href="files/cupholder_r3.stl" download>Download STL</a>
+        </div>
+        <p class="src">PA-24 fit not yet confirmed from the files alone.</p>
+      </div>
+    </article>
+    <article class="card">
+      <div class="thumb"><img src="img/tray.png" alt="Render of the Comanche tray revision 3"></div>
+      <div class="body">
+        <span class="pill blue">FILE ON HAND &middot; UNPRINTED</span>
+        <h3 class="name">Comanche Tray r3</h3>
+        <p class="desc">Flat rounded tray with a round hole in one corner and a curved notch cut out of one edge, shaped to fit a specific spot in the cabin.</p>
+        <p class="meta"><b>Size:</b> 235 &times; 240 &times; 26 mm</p>
+        <div class="actions">
+          <button class="btn primary" data-print="Comanche tray r3">Print it</button>
+          <a class="btn" href="files/tray_r3.stl" download>Download STL</a>
+        </div>
+        <p class="src">PA-24 fit not yet confirmed from the files alone.</p>
+      </div>
+    </article>
+  </div>
+
+  <h2>Saved from the web</h2>
+  <p class="sec-sub">Comanche printables found and saved. Links are being verified before they go live here.</p>
+  <div class="plain-list">
+    <ul>
+      <li>Piper Comanche glove box accessories <span class="why">&mdash; link being verified</span></li>
+      <li>PA-24 side vent knob <span class="why">&mdash; link being verified</span></li>
+      <li>PA-28 / PA-24 tail tiedown GoPro mount <span class="why">&mdash; link being verified</span></li>
+      <li>Comanche oil funnel <span class="why">&mdash; link being verified</span></li>
+      <li>PA-24 silhouette and wall art <span class="why">&mdash; link being verified</span></li>
+    </ul>
+  </div>
+
+  <h2>From Grok's printer</h2>
+  <p class="sec-sub">Everything Grok's 3D printer agent has made or sliced. Waiting on Grok's list and files.</p>
+  <div class="plain-list">
+    <ul>
+      <li>Waiting on Grok Bot's list &mdash; printer model, past prints, and the pre-sliced files for Weston's printer. This section fills in as they arrive.</li>
+    </ul>
+  </div>
+
+</main>
+<footer>
+  Built Dec 8, 2026. Renders on this page are made from the actual STL files, not stock photos.
+  Sources: <a href="https://www.thingiverse.com/thing:7157697" target="_blank" rel="noopener">AV-30 knob extension on Thingiverse</a> &middot;
+  <a href="https://support.uavionix.com/hc/en-us/articles/48832144091155-AV-30-Knob-Extensions-3D-Print" target="_blank" rel="noopener">uAvionix AV-30 knob extensions</a> &middot;
+  <a href="https://drive.google.com/drive/folders/1pbgzZnj9T-akPmCaJq8lVhKic2CN1701?usp=sharing" target="_blank" rel="noopener">Cup holder and tray Drive folder</a>
+</footer>
+
+<div class="sheet-back" id="sheetBack">
+  <div class="sheet">
+    <h3 id="sheetTitle">Print it</h3>
+    <p id="sheetText"></p>
+    <a class="btn primary" id="sheetFile" href="#" style="display:none">Download the print-ready file</a>
+    <p>Or skip the file entirely and just tell your assistant:</p>
+    <p><code id="sheetAsk"></code></p>
+    <p>Muse or Grok will send it to the printer for you.</p>
+    <button class="close" id="sheetClose">Close</button>
+  </div>
+</div>
+
+<script>
+  var back = document.getElementById('sheetBack');
+  var title = document.getElementById('sheetTitle');
+  var text = document.getElementById('sheetText');
+  var ask = document.getElementById('sheetAsk');
+  var fileBtn = document.getElementById('sheetFile');
+  document.querySelectorAll('[data-print]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var name = btn.getAttribute('data-print');
+      title.textContent = name;
+      var stl = btn.closest('.card').querySelector('a[download]');
+      if (stl) {
+        text.textContent = 'The print-ready file for your exact printer lands here once Grok confirms the printer. For now, here is the STL.';
+        fileBtn.style.display = 'block';
+        fileBtn.href = stl.getAttribute('href');
+        fileBtn.textContent = 'Download the STL';
+      } else {
+        text.textContent = 'This one is sliced and queued with Grok\u2019s 3D printer agent. The print-ready file lands here once the printer frees up.';
+        fileBtn.style.display = 'none';
+      }
+      ask.textContent = '\u201CPrint the ' + name.toLowerCase() + '\u201D';
+      back.classList.add('open');
+    });
+  });
+  document.getElementById('sheetClose').addEventListener('click', function(){
+    back.classList.remove('open');
+  });
+  back.addEventListener('click', function(e){
+    if (e.target === back) back.classList.remove('open');
+  });
+</script>
+</body>
+</html>
