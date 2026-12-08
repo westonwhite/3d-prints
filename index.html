@@ -28,10 +28,11 @@
   @media(min-width:960px){.grid{grid-template-columns:1fr 1fr 1fr}}
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;
     display:flex;flex-direction:column}
-  .thumb{background:#fff;display:flex;align-items:center;justify-content:center;min-height:220px}
+  .thumb{background:#fff;position:relative;min-height:230px}
   .thumb img{width:100%;height:230px;object-fit:contain;display:block;background:#fff}
-  .thumb.placeholder{background:var(--card2);color:var(--muted);font-size:14px;text-align:center;
-    padding:30px 18px;min-height:230px;line-height:1.5}
+  .thumb canvas{width:100%;height:230px;display:block;touch-action:none;background:#fff}
+  .thumb .viewer-hint{position:absolute;left:10px;bottom:8px;font-size:11px;color:#5a6470;
+    background:rgba(255,255,255,.85);border-radius:999px;padding:3px 9px;pointer-events:none}
   .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
   .name{font-size:18px;font-weight:700;margin:0}
   .desc{color:var(--muted);font-size:14px;line-height:1.5;margin:0}
@@ -57,11 +58,6 @@
   .plain-list li:last-child{border-bottom:0}
   .plain-list ul{margin:0;padding:0}
   .plain-list .why{color:var(--muted);font-size:13px}
-  details.archive{margin:0 0 10px}
-  details.archive summary{cursor:pointer;font-weight:700;font-size:16px;padding:12px 2px;list-style:none}
-  details.archive summary::-webkit-details-marker{display:none}
-  details.archive summary .count{color:var(--muted);font-weight:400}
-  details.archive summary .yr-note{color:var(--muted);font-weight:400;font-size:14px}
   footer{max-width:1060px;margin:0 auto;padding:0 18px 40px;color:var(--muted);font-size:13px;
     line-height:1.6}
   footer a{color:var(--blue);text-decoration:none}
@@ -98,6 +94,12 @@
   .pin-card.shake .pin-boxes{animation:pinshake .3s ease}
   @keyframes pinshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 </style>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
 </head>
 <body class="locked">
 <div class="pin-gate" id="pinGate" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
@@ -118,63 +120,18 @@
 </div>
 <header>
   <h1>Weston's 3D Prints</h1>
-  <p class="tag">Every print in the collection, visualized. Tap one and get it printing from your phone, no computer needed.</p>
+  <p class="tag">Every print in the collection, in real 3D. Drag a model to spin it, pinch to zoom, two fingers to move it around.</p>
   <div class="printer-note"><b>How printing works:</b> each card has the print-ready file for Weston's printer. Tap <b>Print it</b> to grab the file, or just tell Muse or Grok <b>&ldquo;print the ___&rdquo;</b> and it gets sent to the printer for you. One-tap send straight from this page lights up once the printer model is confirmed.</div>
 </header>
 <main>
 
   <h2>Ready to print</h2>
   <p class="sec-sub">Sliced and queued, just waiting on the printer.</p>
-  <div class="grid">
-    <article class="card">
-      <div class="thumb"><img src="img/av30_knob.png" alt="Render of the AV-30 knob extension"></div>
-      <div class="body">
-        <span class="pill green">READY &middot; 3 COPIES QUEUED</span>
-        <h3 class="name">AV-30 Knob Extension &times;3</h3>
-        <p class="desc">Slides over the AV-30 knob with a friction fit, for panels with an overlay where the stock knob sits recessed and is hard to press. Tight fit, meant to stay on, with a small set screw hole on the side if needed. Black filament, highest quality, tip protected.</p>
-        <p class="meta"><b>Size:</b> 14 &times; 14 &times; 20 mm &middot; <b>Source:</b> Thingiverse thing 7157697, by pburger &middot; linked from uAvionix support</p>
-        <p class="meta"><b>Maker's settings:</b> 0.2 mm layers, 30% infill, PETG, no rafts, no supports</p>
-        <div class="actions">
-          <button class="btn primary" data-print="AV-30 knob extensions">Print it</button>
-          <a class="btn" href="files/av30_knob_extension_v2.stl" download>Download STL</a>
-        </div>
-        <p class="src">Sliced and ready with Grok's 3D printer agent, Dec 8, 2026. Print-ready file lands here once the printer frees up.</p>
-      </div>
-    </article>
-  </div>
+  <div class="grid" id="grid-ready"></div>
 
   <h2>Comanche cabin</h2>
-  <p class="sec-sub">Cup holder and tray, revision 3. Renders are from the actual STL files.</p>
-  <div class="grid">
-    <article class="card">
-      <div class="thumb"><img src="img/cupholder.png" alt="Render of the Comanche cup holder revision 3"></div>
-      <div class="body">
-        <span class="pill blue">FILE ON HAND &middot; UNPRINTED</span>
-        <h3 class="name">Comanche Cup Holder r3</h3>
-        <p class="desc">Tall cylindrical cup insert with a smaller neck at the top. From the shared &ldquo;3d Print&rdquo; Drive folder.</p>
-        <p class="meta"><b>Size:</b> 71 &times; 71 &times; 117 mm</p>
-        <div class="actions">
-          <button class="btn primary" data-print="Comanche cup holder r3">Print it</button>
-          <a class="btn" href="files/cupholder_r3.stl" download>Download STL</a>
-        </div>
-        <p class="src">PA-24 fit not yet confirmed from the files alone.</p>
-      </div>
-    </article>
-    <article class="card">
-      <div class="thumb"><img src="img/tray.png" alt="Render of the Comanche tray revision 3"></div>
-      <div class="body">
-        <span class="pill blue">FILE ON HAND &middot; UNPRINTED</span>
-        <h3 class="name">Comanche Tray r3</h3>
-        <p class="desc">Flat rounded tray with a round hole in one corner and a curved notch cut out of one edge, shaped to fit a specific spot in the cabin.</p>
-        <p class="meta"><b>Size:</b> 235 &times; 240 &times; 26 mm</p>
-        <div class="actions">
-          <button class="btn primary" data-print="Comanche tray r3">Print it</button>
-          <a class="btn" href="files/tray_r3.stl" download>Download STL</a>
-        </div>
-        <p class="src">PA-24 fit not yet confirmed from the files alone.</p>
-      </div>
-    </article>
-  </div>
+  <p class="sec-sub">Cup holder and tray, revision 3. Renders are from the actual STL files. Drag to spin.</p>
+  <div class="grid" id="grid-comanche"></div>
 
   <h2>Saved from the web</h2>
   <p class="sec-sub">Comanche printables found and saved. Links are being verified before they go live here.</p>
@@ -189,127 +146,14 @@
   </div>
 
   <h2>From Grok's printer</h2>
-  <p class="sec-sub">Everything Grok's 3D printer agent has made or sliced. Waiting on Grok's list and files.</p>
+  <p class="sec-sub">Everything Grok's 3D printer agent has made or sliced. New files found on the Always On PC on Dec 8, 2026, being added to this page.</p>
   <div class="plain-list">
-    <ul>
-      <li>Waiting on Grok Bot's list &mdash; printer model, past prints, and the pre-sliced files for Weston's printer. This section fills in as they arrive.</li>
-    </ul>
+    <ul id="grok-finds"></ul>
   </div>
-
-  <h2>Older prints &middot; 2018&ndash;2025</h2>
-  <p class="sec-sub">71 prints from the Geeetech A10 / Ender 3 era, recovered Dec 8, 2026 from old OctoPrint and Obico print notifications. Most model files didn&rsquo;t survive &mdash; for these, only the name and date remain, so there&rsquo;s no file to download. Any surviving files may be on an external drive Weston is working to recover.</p>
-
-  <details class="archive">
-    <summary>2018 <span class="count">&middot; 1 print</span></summary>
-    <div class="plain-list"><ul>
-      <li>Apple Watch Charging Stand <span class="why">&mdash; Dec 27, 2018 &middot; Electronics &middot; downloaded from <a href="https://www.thingiverse.com/thing:809003" target="_blank" rel="noopener">Thingiverse 809003</a> by evancli (CC BY-SA) &middot; print not confirmed</span></li>
-    </ul></div>
-  </details>
-
-  <details class="archive">
-    <summary>2019 <span class="count">&middot; 40 prints</span> <span class="yr-note">&mdash; OctoPrint era</span></summary>
-    <div class="plain-list"><ul>
-      <li>Toothbrush holder <span class="why">&mdash; Feb 1 &middot; Home &middot; finished</span></li>
-      <li>Supreme Leader planter <span class="why">&mdash; Feb 4 &middot; Garden &middot; finished</span></li>
-      <li>Retainer <span class="why">&mdash; Feb 6, 2 runs &middot; Other &middot; finished</span></li>
-      <li>Pi case <span class="why">&mdash; Feb 6 &middot; Electronics &middot; finished</span></li>
-      <li>Name plate and 3 clips <span class="why">&mdash; Feb 6 &middot; Home &middot; finished</span></li>
-      <li>Clamp <span class="why">&mdash; Feb 7 &middot; Other &middot; finished</span></li>
-      <li>2 fishing lures <span class="why">&mdash; Feb 8 &middot; Fishing &middot; finished</span></li>
-      <li>Wall planter with cleat <span class="why">&mdash; Feb 16 &middot; Garden &middot; finished</span></li>
-      <li>Triangle wall planter <span class="why">&mdash; Feb 16 &middot; Garden &middot; finished</span></li>
-      <li>Hose fitting (solid v2) <span class="why">&mdash; Feb 16 &middot; Garden &middot; finished</span></li>
-      <li>Decohedrian wall planter <span class="why">&mdash; Feb 17 &amp; Sep 4 &middot; Garden &middot; finished</span></li>
-      <li>Spear tip trident (6 mm thread) <span class="why">&mdash; Feb 20 &middot; Fishing &middot; finished</span></li>
-      <li>&ldquo;Learning the Moves&rdquo; <span class="why">&mdash; Mar 3, Apr 11, Aug 31 &middot; Other &middot; finished</span></li>
-      <li>Tiled planter (140) <span class="why">&mdash; Mar 4 &middot; Garden &middot; finished</span></li>
-      <li>Anchor hook <span class="why">&mdash; Mar 8 &middot; Fishing &middot; finished</span></li>
-      <li>Toothpick hedgehog <span class="why">&mdash; Aug 13 &middot; Home &middot; finished</span></li>
-      <li>Arrow shed (two sets) <span class="why">&mdash; Aug 14 &middot; Other &middot; finished</span></li>
-      <li>4 small arrow hooks <span class="why">&mdash; Aug 14&ndash;15 &middot; Other &middot; cancelled only, never finished</span></li>
-      <li>Chip bag clip V7 medium <span class="why">&mdash; Aug 17, Aug 18, Sep 3 &middot; Home &middot; finished</span></li>
-      <li>Test brush <span class="why">&mdash; Aug 17 &middot; Other &middot; finished</span></li>
-      <li>Fishing rod stand <span class="why">&mdash; Aug 17 &middot; Fishing &middot; cancelled only, never finished</span></li>
-      <li>Rod hanger <span class="why">&mdash; Aug 18 &middot; Fishing &middot; finished</span></li>
-      <li>Spray can holder (2 sets) <span class="why">&mdash; finished Aug 19; cancelled Aug 28, Sep 14, Sep 28 &middot; Home &middot; finished</span></li>
-      <li>Cable management hive (medium) <span class="why">&mdash; Aug 21 &middot; Home &middot; finished</span></li>
-      <li>Octopus stand v2 final <span class="why">&mdash; cancelled Aug 24; finished Sep 14 &middot; Home &middot; finished</span></li>
-      <li>Rod holder <span class="why">&mdash; finished Aug 27; cancelled Aug 26 &amp; Jan 6, 2020 &middot; Fishing &middot; finished</span></li>
-      <li>Ryobi flat <span class="why">&mdash; Aug 27 &middot; Tools &middot; finished</span></li>
-      <li>Angled fishing pole holder <span class="why">&mdash; Aug 28 &middot; Fishing &middot; finished</span></li>
-      <li>Stratux case bottom 2.0 <span class="why">&mdash; Sep 2 &middot; Aviation &middot; finished</span></li>
-      <li>Case top (180410), possibly Stratux case top <span class="why">&mdash; Sep 2 &middot; Aviation &middot; finished (raft version cancelled)</span></li>
-      <li>Cleat (raft / 115% / 130% 100 inf) <span class="why">&mdash; Oct 6&ndash;9 &middot; Boat &middot; finished</span></li>
-      <li>Detergent hanger <span class="why">&mdash; Oct 6&ndash;7 &middot; Home &middot; finished</span></li>
-      <li>Bee feeder (brim) <span class="why">&mdash; Oct 7&ndash;8; Jan 7, 2020 &middot; Bee &middot; finished (one cancel Oct 8, 2019)</span></li>
-      <li>Rudder clip <span class="why">&mdash; Oct 7 &middot; Boat &middot; finished</span></li>
-      <li>Screw holder <span class="why">&mdash; Oct 11 &middot; Tools &middot; finished</span></li>
-      <li>Onewheel Pint fender, &ldquo;Charge Your Phone Fender&rdquo; set: 6 parts (Cover, Dome Back, Dome Front, Generator Housing, Plate Back, Plate Front) <span class="why">&mdash; Oct 25 &middot; Vehicle &middot; shared Drive folder, print not confirmed</span></li>
-      <li>Onewheel Pint fender, &ldquo;Split Fender&rdquo; (Split-Dome, Split-Plate) <span class="why">&mdash; Oct 25 &middot; Vehicle &middot; shared Drive folder, print not confirmed</span></li>
-      <li>Onewheel Pint fender, &ldquo;Standard Fender&rdquo; <span class="why">&mdash; Oct 25&ndash;26 &middot; Vehicle &middot; shared Drive folder, print not confirmed</span></li>
-      <li>Unnamed part: rounded block with a large round hole (~44 &times; 33 &times; 12 mm, 15% infill) <span class="why">&mdash; Dec 30 &middot; Other &middot; print not confirmed</span></li>
-      <li>Unnamed part: long rounded bar (~47 &times; 11 &times; 13 mm, 100% infill) <span class="why">&mdash; Dec 30 &middot; Other &middot; print not confirmed</span></li>
-    </ul></div>
-  </details>
-
-  <details class="archive">
-    <summary>2020 <span class="count">&middot; 16 prints</span></summary>
-    <div class="plain-list"><ul>
-      <li>Drill-bit holder (Imperial) <span class="why">&mdash; Jan 3&ndash;5 &middot; Tools &middot; finished</span></li>
-      <li>Boat cup holders <span class="why">&mdash; Jan 5&ndash;6 &middot; Boat &middot; finished</span></li>
-      <li>Self-watering planter (small pot) <span class="why">&mdash; Jan 7 &middot; Garden &middot; finished</span></li>
-      <li>Bee raft <span class="why">&mdash; Jan 8 &middot; Bee &middot; finished</span></li>
-      <li>Bee test <span class="why">&mdash; Jan 9&ndash;11 &middot; Bee &middot; finished</span></li>
-      <li>Hive ring <span class="why">&mdash; Jan 9 &middot; Bee &middot; finished</span></li>
-      <li>&ldquo;weston&rdquo; (name plate?) <span class="why">&mdash; Jan 10 &middot; Other &middot; finished</span></li>
-      <li>RC wheel mount <span class="why">&mdash; Jan 11 &middot; RC &middot; finished</span></li>
-      <li>Coffee cup bracket (straight) <span class="why">&mdash; Jan 11 &middot; Home &middot; finished</span></li>
-      <li>Wine glass holder <span class="why">&mdash; Jan 12 &middot; Home &middot; finished</span></li>
-      <li>Lake Tarpon <span class="why">&mdash; Jan 12, 2 runs &middot; Other &middot; finished</span></li>
-      <li>Cup turner (3 mm) <span class="why">&mdash; cancelled Jan 13&ndash;19; finished Jan 21 &middot; Craft &middot; finished</span></li>
-      <li>Bee feeder bottle <span class="why">&mdash; Jan 29 &middot; Bee &middot; finished</span></li>
-      <li>Whistle <span class="why">&mdash; Feb 2 &middot; Other &middot; finished</span></li>
-      <li>Wine bottle feeder (Bee? unconfirmed) <span class="why">&mdash; May 8 &middot; Bee &middot; finished</span></li>
-      <li>&ldquo;Terrific Jaagub.stl&rdquo; <span class="why">&mdash; Nov 24 &middot; Other &middot; print not confirmed</span></li>
-    </ul></div>
-  </details>
-
-  <details class="archive">
-    <summary>2022 <span class="count">&middot; 2 prints</span></summary>
-    <div class="plain-list"><ul>
-      <li>&ldquo;Powerful Esboo.stl&rdquo;: threaded hose / camlock-style fitting with a side tab (~50 &times; 37 &times; 64 mm) <span class="why">&mdash; Aug 25, 2022 &middot; Tools &middot; print not confirmed</span></li>
-      <li>Onewheel Pint concave footpad, &ldquo;Split to fit build plate&rdquo; <span class="why">&mdash; comments Oct 11, 2022 &amp; Sep 22, 2023 &middot; Vehicle &middot; <a href="https://www.thingiverse.com/thing:5412115" target="_blank" rel="noopener">Thingiverse 5412115</a> &middot; print not confirmed</span></li>
-    </ul></div>
-  </details>
-
-  <details class="archive">
-    <summary>2024 <span class="count">&middot; 3 prints</span> <span class="yr-note">&mdash; Obico era</span></summary>
-    <div class="plain-list"><ul>
-      <li>Piper Comanche intake v8 <span class="why">&mdash; Sep 22&ndash;23 &amp; Dec 16 &middot; Aviation &middot; finished (first run flagged)</span></li>
-      <li>Curtain slider (TPU) <span class="why">&mdash; Oct 1 &middot; Home &middot; finished</span></li>
-      <li>4-inch boat roller V2 <span class="why">&mdash; Oct 22 &middot; Boat &middot; finished (possible failures)</span></li>
-    </ul></div>
-  </details>
-
-  <details class="archive">
-    <summary>2025 <span class="count">&middot; 9 prints</span></summary>
-    <div class="plain-list"><ul>
-      <li>v11 jump pads (InMotion V11 EUC or Onewheel? unconfirmed) <span class="why">&mdash; Feb 7 &middot; Vehicle &middot; finished</span></li>
-      <li>v10 fender (InMotion V10 or Onewheel fender? unconfirmed) <span class="why">&mdash; Feb 8 &middot; Vehicle &middot; finished</span></li>
-      <li>Fence end cap (no ribs / 101%) <span class="why">&mdash; Feb 26&ndash;28 &middot; Home &middot; finished</span></li>
-      <li>Cover remover <span class="why">&mdash; Mar 15 &middot; Other &middot; finished</span></li>
-      <li>Raymarine Dragonfly flat mount (bottom) <span class="why">&mdash; Apr 24 &middot; Boat &middot; finished</span></li>
-      <li>250428 Cup Holder r3 <span class="why">&mdash; Apr 28 (Drive upload Oct 13) &middot; Other &middot; already above under Comanche cabin, with file and render</span></li>
-      <li>250428 tray r3 <span class="why">&mdash; Apr 28 (Drive upload Oct 13) &middot; Home &middot; already above under Comanche cabin, with file and render</span></li>
-      <li>Pole holder <span class="why">&mdash; May 28 &middot; Fishing &middot; finished</span></li>
-      <li>Dry bilge <span class="why">&mdash; May 29 &middot; Boat &middot; finished (possible failures)</span></li>
-    </ul></div>
-  </details>
 
 </main>
 <footer>
-  Built Dec 8, 2026. Older-prints archive (71 items, 2018&ndash;2025) added Dec 8, 2026 from Grok Bot's list.
-  Renders on this page are made from the actual STL files, not stock photos.
+  Built Dec 8, 2026. Models on this page are the real files, shown in 3D, not stock photos. To add a print, just tell Muse to copy a file in — it lands here automatically.
   Sources: <a href="https://www.thingiverse.com/thing:7157697" target="_blank" rel="noopener">AV-30 knob extension on Thingiverse</a> &middot;
   <a href="https://support.uavionix.com/hc/en-us/articles/48832144091155-AV-30-Knob-Extensions-3D-Print" target="_blank" rel="noopener">uAvionix AV-30 knob extensions</a> &middot;
   <a href="https://drive.google.com/drive/folders/1pbgzZnj9T-akPmCaJq8lVhKic2CN1701?usp=sharing" target="_blank" rel="noopener">Cup holder and tray Drive folder</a>
@@ -326,6 +170,224 @@
     <button class="close" id="sheetClose">Close</button>
   </div>
 </div>
+
+<script>
+/* Catalog is data-driven: items.json is the list. To add a print, drop the file
+   in files/ and add one entry to items.json — the card and its 3D view appear
+   automatically. */
+(function(){
+  function el(tag, cls, html){
+    var e=document.createElement(tag);
+    if(cls)e.className=cls;
+    if(html!=null)e.innerHTML=html;
+    return e;
+  }
+  function card(item){
+    var c=el('article','card');
+    var thumb=el('div','thumb');
+    var poster=el('img'); poster.src=item.poster; poster.alt='Render of '+item.name;
+    thumb.appendChild(poster);
+    var hint=el('span','viewer-hint','Drag to spin · pinch to zoom');
+    thumb.appendChild(hint);
+    c.appendChild(thumb);
+    var body=el('div','body');
+    body.appendChild(el('span','pill '+item.status,item.statusText));
+    body.appendChild(el('h3','name',item.name));
+    body.appendChild(el('p','desc',item.desc));
+    body.appendChild(el('p','meta','<b>Size:</b> '+item.size+(item.source?' · <b>Source:</b> '+item.source:'')));
+    if(item.settings)body.appendChild(el('p','meta','<b>'+item.settings+'</b>'));
+    var actions=el('div','actions');
+    var printBtn=el('button','btn primary','Print it');
+    printBtn.setAttribute('data-print',item.name);
+    printBtn.setAttribute('data-file',item.file||'');
+    actions.appendChild(printBtn);
+    var dl=el('a','btn',item.fileLabel||'Download file');
+    dl.href=item.file; dl.setAttribute('download','');
+    actions.appendChild(dl);
+    body.appendChild(actions);
+    if(item.note)body.appendChild(el('p','src',item.note));
+    c.appendChild(body);
+    c._viewer={thumb:thumb,poster:poster,model:item.model,format:item.format,color:item.color};
+    return c;
+  }
+  fetch('items.json').then(function(r){return r.json();}).then(function(data){
+    data.items.forEach(function(item){
+      var grid=document.getElementById('grid-'+item.section);
+      if(grid)grid.appendChild(card(item));
+    });
+    var gf=document.getElementById('grok-finds');
+    (data.grokPcFinds||[]).forEach(function(f){
+      gf.appendChild(el('li',null,'<b>'+f.name+'</b> <span class="why">&mdash; '+f.detail+'</span>'));
+    });
+    initViewers();
+    initSheet();
+  }).catch(function(){
+    document.querySelectorAll('.grid').forEach(function(g){
+      g.appendChild(el('p',null,'Could not load the print list. Check back in a minute.'));
+    });
+  });
+
+  /* Print-it sheet */
+  function initSheet(){
+    var back=document.getElementById('sheetBack');
+    var title=document.getElementById('sheetTitle');
+    var text=document.getElementById('sheetText');
+    var ask=document.getElementById('sheetAsk');
+    var fileBtn=document.getElementById('sheetFile');
+    document.querySelectorAll('[data-print]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var name=btn.getAttribute('data-print');
+        var file=btn.getAttribute('data-file');
+        title.textContent=name;
+        if(file){
+          text.textContent='The print-ready file for your exact printer lands here once Grok confirms the printer. For now, here is the model file.';
+          fileBtn.style.display='block';
+          fileBtn.href=file;
+          fileBtn.textContent='Download the file';
+        }else{
+          text.textContent='This one is sliced and queued with Grok\u2019s 3D printer agent. The print-ready file lands here once the printer frees up.';
+          fileBtn.style.display='none';
+        }
+        ask.textContent='\u201CPrint the '+name.toLowerCase()+'\u201D';
+        back.classList.add('open');
+      });
+    });
+    document.getElementById('sheetClose').addEventListener('click',function(){
+      back.classList.remove('open');
+    });
+    back.addEventListener('click',function(e){
+      if(e.target===back)back.classList.remove('open');
+    });
+  }
+
+  /* Interactive 3D viewers: drag to spin, pinch to zoom, two fingers to pan.
+     Real shadows from a key light onto a shadow-catcher floor. Poster image
+     stays visible until the model first renders; if WebGL or the model fails
+     to load, the poster stays. */
+  function initViewers(){
+    if(!window.WebGLRenderingContext)return;
+    var cards=Array.prototype.slice.call(document.querySelectorAll('.card'))
+      .map(function(c){return c._viewer;}).filter(Boolean);
+    if(!cards.length)return;
+    var seen=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        var v=en.target._viewerState;
+        if(v)v.visible=en.isIntersecting;
+      });
+    },{rootMargin:'100px'});
+    import('three').then(function(THREE){
+      return Promise.all([
+        Promise.resolve(THREE),
+        import('three/addons/controls/OrbitControls.js'),
+        import('three/addons/loaders/STLLoader.js'),
+        import('three/addons/loaders/3MFLoader.js')
+      ]);
+    }).then(function(mods){
+      var THREE=mods[0];
+      var OrbitControls=mods[1].OrbitControls;
+      var STLLoader=mods[2].STLLoader;
+      var ThreeMFLoader=mods[3].ThreeMFLoader;
+      cards.forEach(function(v){
+        var thumb=v.thumb;
+        var canvas=document.createElement('canvas');
+        canvas.style.display='none';
+        thumb.appendChild(canvas);
+        var renderer;
+        try{
+          renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true});
+        }catch(e){return;}
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+        renderer.shadowMap.enabled=true;
+        renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+        renderer.outputColorSpace=THREE.SRGBColorSpace;
+        var scene=new THREE.Scene();
+        scene.background=new THREE.Color(0xffffff);
+        var camera=new THREE.PerspectiveCamera(38,1,0.1,2000);
+        var hemi=new THREE.HemisphereLight(0xffffff,0x9aa0a8,0.85);
+        scene.add(hemi);
+        var key=new THREE.DirectionalLight(0xffffff,2.0);
+        key.position.set(60,90,70);
+        key.castShadow=true;
+        key.shadow.mapSize.set(1024,1024);
+        scene.add(key);
+        var fill=new THREE.DirectionalLight(0xffffff,0.5);
+        fill.position.set(-70,30,-60);
+        scene.add(fill);
+        var ground=new THREE.Mesh(
+          new THREE.PlaneGeometry(600,600),
+          new THREE.ShadowMaterial({opacity:0.22})
+        );
+        ground.rotation.x=-Math.PI/2;
+        ground.receiveShadow=true;
+        scene.add(ground);
+        var controls=new OrbitControls(camera,canvas);
+        controls.enableDamping=true;
+        controls.dampingFactor=0.08;
+        controls.autoRotate=true;
+        controls.autoRotateSpeed=1.1;
+        controls.addEventListener('start',function(){controls.autoRotate=false;});
+        var state={visible:false,ready:false,controls:controls,renderer:renderer,
+          scene:scene,camera:camera,canvas:canvas,thumb:thumb};
+        thumb._viewerState=state;
+        seen.observe(thumb);
+        function size(){
+          var w=thumb.clientWidth,h=230;
+          renderer.setSize(w,h,false);
+          camera.aspect=w/h;
+          camera.updateProjectionMatrix();
+        }
+        size();
+        window.addEventListener('resize',size);
+        var loader=v.format==='3mf'?new ThreeMFLoader():new STLLoader();
+        loader.load(v.model,function(loaded){
+          var obj;
+          if(loaded.isBufferGeometry){
+            var mat=new THREE.MeshStandardMaterial({color:new THREE.Color(v.color),
+              roughness:0.45,metalness:0.08});
+            obj=new THREE.Mesh(loaded,mat);
+          }else{
+            obj=loaded;
+            obj.traverse(function(n){
+              if(n.isMesh){
+                n.material=new THREE.MeshStandardMaterial({color:new THREE.Color(v.color),
+                  roughness:0.45,metalness:0.08});
+              }
+            });
+          }
+          var box=new THREE.Box3().setFromObject(obj);
+          var size3=box.getSize(new THREE.Vector3());
+          var center=box.getCenter(new THREE.Vector3());
+          obj.position.sub(center);
+          var maxDim=Math.max(size3.x,size3.y,size3.z)||1;
+          obj.scale.multiplyScalar(110/maxDim);
+          var halfH=(size3.y/maxDim)*110/2;
+          obj.position.y+=0;
+          obj.traverse(function(n){if(n.isMesh){n.castShadow=true;n.receiveShadow=true;}});
+          scene.add(obj);
+          ground.position.y=-halfH-0.5;
+          var d=110*1.9;
+          camera.position.set(d*0.62,d*0.5,d*0.75);
+          controls.target.set(0,0,0);
+          key.shadow.camera.left=-90;key.shadow.camera.right=90;
+          key.shadow.camera.top=90;key.shadow.camera.bottom=-90;
+          key.shadow.camera.far=400;
+          canvas.style.display='block';
+          v.poster.style.display='none';
+          state.ready=true;
+          size();
+          renderer.render(scene,camera);
+        },undefined,function(){/* load failed: poster stays */});
+        (function tick(){
+          requestAnimationFrame(tick);
+          if(!state.ready||!state.visible)return;
+          state.controls.update();
+          state.renderer.render(state.scene,state.camera);
+        })();
+      });
+    }).catch(function(){/* CDN or WebGL unavailable: posters stay */});
+  }
+})();
+</script>
 
 <script>
 /* PIN gate — soft, client-side only. Correct PIN sets a 1-year cookie, so each
@@ -380,37 +442,6 @@
   document.getElementById("pinForm").addEventListener("submit",function(ev){ev.preventDefault();check();});
   boxes[0].focus();
 })();
-</script>
-<script>
-  var back = document.getElementById('sheetBack');
-  var title = document.getElementById('sheetTitle');
-  var text = document.getElementById('sheetText');
-  var ask = document.getElementById('sheetAsk');
-  var fileBtn = document.getElementById('sheetFile');
-  document.querySelectorAll('[data-print]').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      var name = btn.getAttribute('data-print');
-      title.textContent = name;
-      var stl = btn.closest('.card').querySelector('a[download]');
-      if (stl) {
-        text.textContent = 'The print-ready file for your exact printer lands here once Grok confirms the printer. For now, here is the STL.';
-        fileBtn.style.display = 'block';
-        fileBtn.href = stl.getAttribute('href');
-        fileBtn.textContent = 'Download the STL';
-      } else {
-        text.textContent = 'This one is sliced and queued with Grok\u2019s 3D printer agent. The print-ready file lands here once the printer frees up.';
-        fileBtn.style.display = 'none';
-      }
-      ask.textContent = '\u201CPrint the ' + name.toLowerCase() + '\u201D';
-      back.classList.add('open');
-    });
-  });
-  document.getElementById('sheetClose').addEventListener('click', function(){
-    back.classList.remove('open');
-  });
-  back.addEventListener('click', function(e){
-    if (e.target === back) back.classList.remove('open');
-  });
 </script>
 </body>
 </html>
