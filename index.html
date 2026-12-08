@@ -73,9 +73,44 @@
     width:100%;cursor:pointer}
   .sheet code{background:var(--card2);border:1px solid var(--line);border-radius:8px;
     padding:3px 8px;font-size:14px;color:var(--text)}
+  /* PIN gate — soft, client-side only: enter once per browser, a cookie remembers it */
+  body.locked header,body.locked main,body.locked footer{display:none}
+  .pin-gate{position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--text);
+    display:flex;align-items:center;justify-content:center;padding:20px}
+  body:not(.locked) .pin-gate{display:none}
+  .pin-card{width:100%;max-width:360px;text-align:center}
+  .pin-card .reg{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .pin-card h2{margin:8px 0 4px;font-size:28px;font-weight:800;letter-spacing:-.02em}
+  .pin-card p{margin:0 0 22px;font-size:14px;color:var(--muted)}
+  .pin-boxes{display:flex;gap:10px;justify-content:center}
+  .pin-box{width:58px;height:68px;border-radius:12px;border:2px solid var(--line);
+    background:var(--card2);color:var(--text);font-size:30px;font-weight:600;text-align:center;
+    caret-color:var(--accent);-webkit-appearance:none;appearance:none}
+  .pin-box:focus{outline:none;border-color:var(--accent);background:var(--card)}
+  .pin-error{min-height:22px;margin:14px 0 0;font-size:14px;font-weight:600;color:#fda29b;
+    visibility:hidden}
+  .pin-error.show{visibility:visible}
+  .pin-card.shake .pin-boxes{animation:pinshake .3s ease}
+  @keyframes pinshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 </style>
 </head>
-<body>
+<body class="locked">
+<div class="pin-gate" id="pinGate" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+  <div class="pin-card" id="pinCard">
+    <div class="reg">Weston's 3D Prints</div>
+    <h2 id="pinTitle">Enter PIN</h2>
+    <p>Enter the 4-digit PIN to view the collection. Each browser asks once.</p>
+    <form id="pinForm" autocomplete="off">
+      <div class="pin-boxes">
+        <input class="pin-box" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="PIN digit 1">
+        <input class="pin-box" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="PIN digit 2">
+        <input class="pin-box" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="PIN digit 3">
+        <input class="pin-box" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="PIN digit 4">
+      </div>
+      <p class="pin-error" id="pinError" role="alert">That PIN isn't right — try again.</p>
+    </form>
+  </div>
+</div>
 <header>
   <h1>Weston's 3D Prints</h1>
   <p class="tag">Every print in the collection, visualized. Tap one and get it printing from your phone, no computer needed.</p>
@@ -176,6 +211,60 @@
   </div>
 </div>
 
+<script>
+/* PIN gate — soft, client-side only. Correct PIN sets a 1-year cookie, so each
+   browser asks once; a different browser (different cookie) asks again. */
+(function(){
+  var COOKIE="prints-pin-unlocked";
+  function getCookie(name){
+    var m=document.cookie.match(new RegExp("(?:^|; )"+name+"=([^;]*)"));
+    return m?decodeURIComponent(m[1]):null;
+  }
+  function setCookie(name,value,days){
+    var d=new Date(); d.setTime(d.getTime()+days*24*60*60*1000);
+    document.cookie=name+"="+encodeURIComponent(value)+"; expires="+d.toUTCString()+"; path=/; SameSite=Lax";
+  }
+  var boxes=Array.prototype.slice.call(document.querySelectorAll(".pin-box"));
+  var card=document.getElementById("pinCard");
+  var err=document.getElementById("pinError");
+  function unlock(){
+    document.body.classList.remove("locked");
+    try{setCookie(COOKIE,"1",365);}catch(e){}
+  }
+  if(getCookie(COOKIE)==="1"){unlock();return;}
+  function check(){
+    var pin=boxes.map(function(b){return b.value;}).join("");
+    if(pin.length<4)return;
+    if(pin==="3781"){unlock();}
+    else{
+      err.classList.add("show");
+      card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+      boxes.forEach(function(b){b.value="";});
+      boxes[0].focus();
+    }
+  }
+  boxes.forEach(function(box,i){
+    box.addEventListener("input",function(){
+      box.value=box.value.replace(/[^0-9]/g,"").slice(-1);
+      err.classList.remove("show");
+      if(box.value&&i<boxes.length-1)boxes[i+1].focus();
+      check();
+    });
+    box.addEventListener("keydown",function(ev){
+      if(ev.key==="Backspace"&&!box.value&&i>0){boxes[i-1].focus();boxes[i-1].value="";}
+    });
+    box.addEventListener("paste",function(ev){
+      ev.preventDefault();
+      var text=((ev.clipboardData||window.clipboardData).getData("text")||"").replace(/[^0-9]/g,"").slice(0,4);
+      text.split("").forEach(function(ch,j){boxes[j].value=ch;});
+      if(text.length)boxes[Math.min(text.length,3)].focus();
+      check();
+    });
+  });
+  document.getElementById("pinForm").addEventListener("submit",function(ev){ev.preventDefault();check();});
+  boxes[0].focus();
+})();
+</script>
 <script>
   var back = document.getElementById('sheetBack');
   var title = document.getElementById('sheetTitle');
