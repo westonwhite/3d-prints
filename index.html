@@ -327,7 +327,7 @@
     c._viewer={thumb:thumb,poster:poster,model:item.model,format:item.format,color:item.color};
     return c;
   }
-  fetch('items.json?v=20261208-2').then(function(r){return r.json();}).then(function(data){
+  fetch('items.json?v=20261208-3').then(function(r){return r.json();}).then(function(data){
     data.items.forEach(function(item){
       var grid=document.getElementById('grid-'+item.section);
       if(grid)grid.appendChild(card(item));
